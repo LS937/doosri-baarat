@@ -16,7 +16,8 @@ AI night coordinator that moves leftover wedding food to Chandigarh night shelte
 8. Ask before creating any AWS resource that costs money while idle, and before adding a feature that is not in the plan.
 9. Use Bun for everything. Never npm or pnpm in the repo.
 10. Explain things in simple language. The owner knows Next.js, TypeScript, Python and MongoDB; DynamoDB and the AI SDK are new to them.
-11. Server code reads time from `lib/domain/clock.ts`, never directly from `Date.now()`.
+11. Server code reads time from `lib/domain/clock.ts`, never directly from `Date.now()`. Routes call `getNow()` from `lib/db/clock.ts`, which handles demo time.
+12. No UI work without the owner's design. Tell them before starting any screen, then wait for the design they supply. Do not design or build screens on your own.
 
 ## Commands
 
@@ -27,6 +28,7 @@ bun run lint
 bun run typecheck
 bun run test       # Vitest (not `bun test`)
 bun run build
+bun scripts/seed.ts   # wipes all tables, loads demo data (needs DEMO_MODE=true)
 ```
 
 Deploy (Amplify Gen 3, app `doosri-baraat`, ap-south-1). Read the `aws-amplify` skill first:
@@ -51,13 +53,15 @@ Exists now:
 - `app/` pages and API routes
 - `components/ui/` shadcn components (Base UI)
 - `hooks/`, `lib/utils.ts`
+- `lib/domain/` safety, geo, matching, status, clock, types, config (all assumptions)
+- `lib/demo/` seed data and reset
+- `lib/db/` client, clock
+- `lib/ai/model.ts`
+- `infra/` table and IAM role scripts, `scripts/seed.ts`, `tests/`
 
 Planned:
 
-- `lib/ai/` model, intake, dispatcher, tools, prompts
-- `lib/domain/` safety, geo, matching, status, clock, types
-- `lib/db/` DynamoDB client and one file per table
+- `lib/ai/` intake, dispatcher, tools, prompts
+- `lib/db/` one file per table
 - `lib/notify/` SMS
-- `infra/` table script, tick Lambda, IAM policy
-- `scripts/` seed, geocode
-- `tests/`
+- `infra/` tick Lambda

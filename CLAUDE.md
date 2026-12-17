@@ -29,7 +29,18 @@ bun run test       # Vitest (not `bun test`)
 bun run build
 ```
 
-Deploy: AWS Amplify Hosting in ap-south-1, from the GitHub `main` branch (not set up yet).
+Deploy (Amplify Gen 3, app `doosri-baraat`, ap-south-1). Read the `aws-amplify` skill first:
+
+```bash
+aws amplifygen3 deploy --env preview       # uploads the working folder
+aws amplifygen3 deploy --env production    # only after the owner says yes
+aws amplifygen3 var set KEY --secret --env preview   # value on stdin; applies on next deploy
+aws amplifygen3 logs get --env preview
+```
+
+- The app runs in `full` permission mode with the narrow roles from `infra/create-roles.ts`. A new AWS service needs its permission added there.
+- `GET /api/internal/health` with header `x-internal-secret` checks DynamoDB and OpenAI.
+- GitHub is not connected to Amplify yet, so a push does not deploy.
 
 ## Structure
 

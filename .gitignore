@@ -44,3 +44,6 @@ next-env.d.ts
 # aws amplify build output
 /.amplify/
 /.open-next/
+
+# private build plan, kept on this machine only
+/PLAN.md

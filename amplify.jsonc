@@ -1,0 +1,12 @@
+{
+  "name": "doosri-baraat",
+  "deploy": {
+    "install": "bun install --frozen-lockfile",
+    "build": "npx --yes @aws-amplifygen3/adapter-nextjs@1.1.0",
+    "output_directory": ".amplify"
+  },
+  "env": {
+    "production": {},
+    "preview": {}
+  }
+}

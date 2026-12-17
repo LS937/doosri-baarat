@@ -1,0 +1,52 @@
+@AGENTS.md
+
+# Doosri Baraat
+
+AI night coordinator that moves leftover wedding food to Chandigarh night shelters inside a food-safety window. Solo entry for Winter Hacks (WeMakeDevs x AWS). Full plan: `PLAN.md`. Read the relevant section before starting a phase.
+
+## Rules
+
+1. The build window is 17 Dec 2026, 8:00 AM IST to 20 Dec, midnight IST. Only new code. Never backdate or rewrite commit history.
+2. Build in the order of `PLAN.md` Section 13. Finish and test one phase before the next. Commit after every working step.
+3. Every MUST before any SHOULD, every SHOULD before any COULD.
+4. Never write AI SDK code from memory. Read `node_modules/ai/docs/` and `node_modules/@ai-sdk/openai/docs/` first. The installed version wins over the plan.
+5. Safety rules, time limits, distance and quantity maths live in plain TypeScript, never in the prompt. The model chooses; the code checks.
+6. Never commit secrets. `.env.local` stays ignored; keep `.env.example` up to date. No AWS access keys in Amplify environment variables.
+7. Label demo data as demo data in the UI and README. Never present made-up numbers as real.
+8. Ask before creating any AWS resource that costs money while idle, and before adding a feature that is not in the plan.
+9. Use Bun for everything. Never npm or pnpm in the repo.
+10. Explain things in simple language. The owner knows Next.js, TypeScript, Python and MongoDB; DynamoDB and the AI SDK are new to them.
+11. Server code reads time from `lib/domain/clock.ts`, never directly from `Date.now()`.
+
+## Commands
+
+```bash
+bun install
+bun run dev
+bun run lint
+bun run typecheck
+bun run test       # Vitest (not `bun test`)
+bun run build
+```
+
+Deploy: AWS Amplify Hosting in ap-south-1, from the GitHub `main` branch (not set up yet).
+
+## Structure
+
+The app lives at the repo root. There is no `src/` folder, so drop the `src/` prefix from paths in `PLAN.md`. Import with `@/`.
+
+Exists now:
+
+- `app/` pages and API routes
+- `components/ui/` shadcn components (Base UI)
+- `hooks/`, `lib/utils.ts`
+
+Planned:
+
+- `lib/ai/` model, intake, dispatcher, tools, prompts
+- `lib/domain/` safety, geo, matching, status, clock, types
+- `lib/db/` DynamoDB client and one file per table
+- `lib/notify/` SMS
+- `infra/` table script, tick Lambda, IAM policy
+- `scripts/` seed, geocode
+- `tests/`

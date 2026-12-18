@@ -76,7 +76,13 @@ export async function resetDemo() {
   await Promise.all([
     replaceAll(tables.donations, ["donationId"], donations, []),
     replaceAll(tables.assignments, ["assignmentId"], assignments, []),
-    replaceAll(tables.events, ["donationId", "eventKey"], events, []),
+    // Spam counters stay, so a reset cannot be used to clear them.
+    replaceAll(
+      tables.events,
+      ["donationId", "eventKey"],
+      events,
+      events.filter((e) => String(e.donationId).startsWith("_limit#")),
+    ),
     replaceAll(tables.shelters, ["shelterId"], shelters, nextShelters),
     replaceAll(tables.volunteers, ["volunteerId"], volunteers, demoVolunteers),
   ]);

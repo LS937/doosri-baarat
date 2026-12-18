@@ -1,8 +1,11 @@
-// Creates the five DynamoDB tables. Safe to run again: existing tables are skipped.
+// Creates the five DynamoDB tables and turns on auto-expiry (TTL) for the events
+// table, which also holds the spam counters. Safe to run again.
 // Run: bun infra/create-tables.ts
 import {
   CreateTableCommand,
+  DescribeTimeToLiveCommand,
   ResourceInUseException,
+  UpdateTimeToLiveCommand,
   waitUntilTableExists,
   type CreateTableCommandInput,
 } from "@aws-sdk/client-dynamodb";
@@ -70,6 +73,19 @@ for (const definition of definitions) {
     { client: dynamo, maxWaitTime: 120 },
     { TableName: definition.TableName },
   );
+}
+// Rows with an expiresAt time (in seconds) are deleted by DynamoDB, at no cost.
+const ttl = await dynamo.send(
+  new DescribeTimeToLiveCommand({ TableName: tables.events }),
+);
+if (ttl.TimeToLiveDescription?.TimeToLiveStatus === "DISABLED") {
+  await dynamo.send(
+    new UpdateTimeToLiveCommand({
+      TableName: tables.events,
+      TimeToLiveSpecification: { AttributeName: "expiresAt", Enabled: true },
+    }),
+  );
+  console.log(`Auto-expiry turned on for ${tables.events}`);
 }
 console.log("All tables are ready.");
 

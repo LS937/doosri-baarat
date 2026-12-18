@@ -43,6 +43,7 @@ const created = await call("POST", "/api/donations", {
   readyAt: draft.readyAt,
   cookedAtConfirmed: true,
   keptHot: true,
+  wasChilled: false,
 });
 const id = created.donation.donationId;
 

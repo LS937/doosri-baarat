@@ -185,9 +185,16 @@ export function makeTools(state: RunState) {
 
     findVolunteers: tool({
       description:
-        "List volunteers who are free and can carry food to this shelter in time. Only these are allowed.",
-      inputSchema: z.object({ shelterId: z.string() }),
-      execute: async ({ shelterId }) => {
+        "List volunteers who are free and can carry food to this shelter in time. Only these are allowed. Give the servings you plan to send there: volunteers who can carry all of it come first.",
+      inputSchema: z.object({
+        shelterId: z.string(),
+        servings: z
+          .number()
+          .int()
+          .nullable()
+          .describe("Servings you plan to send to this shelter, or null"),
+      }),
+      execute: async ({ shelterId, servings }) => {
         const [donation, shelter, volunteers, assignments] = await Promise.all([
           loadDonation(state),
           getShelter(shelterId),
@@ -206,12 +213,20 @@ export function makeTools(state: RunState) {
           type: "volunteers",
           title: `${options.length} volunteer${options.length === 1 ? "" : "s"} can reach ${shelter.area} in time`,
         });
+        // Nearest first, but one vehicle that fits the whole share beats several.
+        const share = servings ?? 0;
+        const sorted = [...options].sort(
+          (a, b) =>
+            Number(b.volunteer.maxServings >= share) -
+            Number(a.volunteer.maxServings >= share),
+        );
         return {
-          volunteers: options.map((o) => ({
+          volunteers: sorted.map((o) => ({
             volunteerId: o.volunteer.volunteerId,
             name: o.volunteer.name,
             vehicle: o.volunteer.vehicle,
             maxServings: o.volunteer.maxServings,
+            canCarryAll: share > 0 ? o.volunteer.maxServings >= share : null,
             pickupAt: formatIst(o.etaPickup),
             arrivesAt: formatIst(o.etaDelivery),
           })),

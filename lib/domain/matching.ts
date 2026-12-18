@@ -1,5 +1,5 @@
 import { formatIst } from "./clock";
-import { MIN_VEHICLE_SERVINGS } from "./config";
+import { MIN_TRIP_SERVINGS, MIN_VEHICLE_SERVINGS } from "./config";
 import { estimateTrip, roadKm, type Trip } from "./geo";
 import { checkDelivery } from "./safety";
 import type { Check, Donation, Shelter, Volunteer } from "./types";
@@ -150,6 +150,12 @@ function checkServings(
   ];
   for (const [limit, words] of limits) {
     if (servings > limit) return no(`Only ${limit} ${words}, not ${servings}`);
+  }
+  // No tiny trips, unless it is everything left for the donation or the shelter.
+  const isRemainder =
+    servings === servingsLeft(food) || servings === mealsStillNeeded(shelter);
+  if (servings < MIN_TRIP_SERVINGS && !isRemainder) {
+    return no(`A trip carries at least ${MIN_TRIP_SERVINGS} servings unless it is the last of them`);
   }
   return { ok: true };
 }

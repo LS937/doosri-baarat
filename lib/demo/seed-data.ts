@@ -177,7 +177,9 @@ export const demoVenues: Venue[] = [
 
 /** Picks a demo venue when the message names its sector. Never invents a place. */
 export function suggestVenue(text: string | null): Venue | null {
-  const sector = text?.match(/sec(?:tor)?[\s-]*(\d{1,2})\b/i)?.[1];
+  // English "sector 17", "sec-17" or Hindi "सेक्टर 17" (also with Hindi digits).
+  const digits = text?.replace(/[०-९]/g, (d) => String(d.charCodeAt(0) - 0x966));
+  const sector = digits?.match(/(?:sec(?:tor)?|सेक्टर)[\s-]*(\d{1,2})(?!\d)/i)?.[1];
   return demoVenues.find((v) => v.venueId === `venue-sector-${sector}`) ?? null;
 }
 

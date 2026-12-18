@@ -74,6 +74,40 @@ export function checkFoodSafety(food: FoodFacts, now: Date): SafetyResult {
   };
 }
 
+// Words that suggest spoiled food, in English, Hindi and Hinglish.
+const SPOILAGE_WORDS = [
+  /\bspoil/i,
+  /\bstale\b/i,
+  /\bsour\b/i,
+  /\brotten\b/i,
+  /\bsmell(s|ing)?\s+(bad|off|weird|strange)/i,
+  /\bbad\s+smell/i,
+  /\byesterday'?s\b/i,
+  /\bkal\s+ka\b/i,
+  /\bkhatt?a\b/i,
+  /\bbaa?si\b/i,
+  /\bkharab\b/i,
+  /\bbadboo?\b/i,
+  /बासी|खट्टा|ख़राब|खराब|बदबू/,
+];
+
+/** "2 hours ago", "abhi bana": a time the caterer must give exactly. */
+const RELATIVE_TIME = [
+  /\bago\b/i,
+  /\bp(e|a)hle\b/i,
+  /\bjust now\b/i,
+  /\babhi\s+(abhi\s+)?bana/i,
+  /\bthodi\s+der\b/i,
+  /पहले|अभी बना|थोड़ी देर/,
+];
+
+export const mentionsRelativeTime = (text: string) =>
+  RELATIVE_TIME.some((word) => word.test(text));
+
+/** A plain check that does not depend on the AI noticing. */
+export const mentionsSpoilage = (text: string) =>
+  SPOILAGE_WORDS.some((word) => word.test(text));
+
 /** Is `now` still inside the safety window? */
 export function checkWindow(safeUntil: Date, now: Date): Check {
   if (now > safeUntil) {

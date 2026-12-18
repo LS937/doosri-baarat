@@ -165,3 +165,27 @@ describe("backup planner", () => {
     expect(unplaced).toBe(0);
   });
 });
+
+describe("minimum trip size", () => {
+  const check = (servings: number, change: Partial<Food> = {}, need = 100) =>
+    checkAssignment({
+      food: { ...food, ...change },
+      shelter: shelter("s", { mealsNeeded: need }),
+      volunteer: volunteer("v"),
+      servings,
+      now,
+    }).ok;
+
+  test("refuses a tiny trip while more food is left", () => {
+    expect(check(5)).toBe(false);
+  });
+  test("allows a tiny trip when it is the last of the food", () => {
+    expect(check(5, { servingsAssigned: 195 })).toBe(true);
+  });
+  test("allows a tiny trip when it fills the shelter", () => {
+    expect(check(10, {}, 10)).toBe(true);
+  });
+  test("allows a normal trip", () => {
+    expect(check(20)).toBe(true);
+  });
+});

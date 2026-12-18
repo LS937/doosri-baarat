@@ -3,7 +3,9 @@ import { volunteerAction } from "@/lib/actions/volunteer";
 import { getAssignmentByToken } from "@/lib/db/assignments";
 import { getNow } from "@/lib/db/clock";
 import { getDonation } from "@/lib/db/donations";
+import { allowVisitor } from "@/lib/db/limits";
 import { getShelter, getVolunteer } from "@/lib/db/places";
+import { clientIp, readJson, tooMany } from "@/lib/http";
 
 type Context = { params: Promise<{ token: string }> };
 
@@ -55,9 +57,12 @@ const body = z.object({
 /** accept, decline, picked_up, delivered. Pressing twice does nothing extra. */
 export async function POST(request: Request, { params }: Context) {
   const { token } = await params;
-  const parsed = body.safeParse(await request.json().catch(() => null));
+  const parsed = body.safeParse(await readJson(request));
   if (!parsed.success) {
     return Response.json({ error: "Unknown action" }, { status: 400 });
+  }
+  if (!(await allowVisitor("volunteerAction", clientIp(request)))) {
+    return tooMany();
   }
   const result = await volunteerAction(token, parsed.data.action, await getNow());
   return result.ok

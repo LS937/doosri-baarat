@@ -29,6 +29,10 @@ bun run typecheck
 bun run test       # Vitest (not `bun test`)
 bun run build
 bun scripts/seed.ts   # wipes all tables, loads demo data (needs DEMO_MODE=true)
+bun scripts/check-race.ts    # two bookings of one volunteer; never two winners (no OpenAI)
+bun scripts/check-flood.ts <url>   # spam limits; start the server with AI_CALLS_PER_DAY=11 (about 11 small OpenAI calls)
+bun scripts/check-intake.ts  # 22 tricky messages through the real model (uses OpenAI credit)
+bun scripts/try-flow.ts <url> # full demo story (uses OpenAI credit; AI_MODE=fallback to avoid it)
 ```
 
 Deploy (Amplify Gen 3, app `doosri-baraat`, ap-south-1). Read the `aws-amplify` skill first:

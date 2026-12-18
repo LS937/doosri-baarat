@@ -31,6 +31,20 @@ describe("visitor address", () => {
       "203.0.113.9",
     );
   });
+  test("skips the hosting's own hops", () => {
+    process.env.TRUSTED_PROXY_HOPS = "3";
+    try {
+      const header = "9.9.9.9, 203.0.113.9, 130.176.0.1, 10.0.0.1, 3.110.0.1";
+      expect(clientIp(request({ "x-forwarded-for": header }))).toBe("203.0.113.9");
+    } finally {
+      delete process.env.TRUSTED_PROXY_HOPS;
+    }
+  });
+  test("counts one IPv6 network as one visitor", () => {
+    expect(clientIp(request({ "x-forwarded-for": "2409:40d1:1234:5678:aaaa:bbbb:cccc:dddd" }))).toBe(
+      "2409:40d1:1234:5678::/64",
+    );
+  });
   test("falls back when there is no header", () => {
     expect(clientIp(request({}))).toBe("unknown");
   });

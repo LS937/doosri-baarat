@@ -19,3 +19,7 @@ export const dynamo = new DynamoDBClient({
 export const db = DynamoDBDocumentClient.from(dynamo, {
   marshallOptions: { removeUndefinedValues: true },
 });
+
+/** A conditional write was refused because its rule no longer held. */
+export const isConditionFailed = (error: unknown) =>
+  error instanceof Error && error.name === "ConditionalCheckFailedException";

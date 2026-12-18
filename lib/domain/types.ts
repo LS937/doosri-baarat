@@ -79,6 +79,8 @@ export type Assignment = {
   volunteerId: string;
   servings: number;
   status: AssignmentStatus;
+  /** Why this trip, in at most 20 words, for the volunteer. */
+  reason: string;
   token: string;
   etaPickup: IsoTime;
   etaDelivery: IsoTime;

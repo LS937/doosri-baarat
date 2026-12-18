@@ -16,6 +16,8 @@ const eslintConfig = defineConfig([
     ".next/**",
     ".amplify/**",
     ".open-next/**",
+    // Editor extension files, not ours
+    ".github/modernize/**",
     "out/**",
     "build/**",
     "next-env.d.ts",

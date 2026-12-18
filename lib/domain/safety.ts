@@ -20,7 +20,7 @@ export type SafetyResult =
   | { verdict: "NEEDS_HUMAN"; reason: string };
 
 export const safeUntilFor = (cookedAt: Date) =>
-  addMinutes(cookedAt, SAFE_HOURS * 60);
+  addMinutes(cookedAt, SAFE_HOURS *   60);
 
 /** Food must reach the shelter by this time. */
 export const deliverBy = (safeUntil: Date) =>
